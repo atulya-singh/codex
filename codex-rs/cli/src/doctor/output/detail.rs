@@ -129,11 +129,11 @@ pub(super) fn format_bytes(bytes: u64) -> String {
 
     let bytes = bytes as f64;
     if bytes >= GIB {
-        format!("{:.2} GB", bytes / GIB)
+        format!("{:.2} GiB", bytes / GIB)
     } else if bytes >= MIB {
-        format!("{:.2} MB", bytes / MIB)
+        format!("{:.2} MiB", bytes / MIB)
     } else if bytes >= KIB {
-        format!("{:.2} KB", bytes / KIB)
+        format!("{:.2} KiB", bytes / KIB)
     } else {
         format!("{} B", bytes as u64)
     }
@@ -781,4 +781,20 @@ pub(super) fn is_falsy(value: &str) -> bool {
         value.trim().to_ascii_lowercase().as_str(),
         "" | "false" | "none" | "not set" | "unknown" | "missing" | "absent" | "no" | "—" | "-"
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn format_bytes_uses_binary_units() {
+        // Divisors are powers of 1024, so labels must be the binary (IEC) units.
+        assert_eq!(format_bytes(0), "0 B");
+        assert_eq!(format_bytes(512), "512 B");
+        assert_eq!(format_bytes(1024), "1.00 KiB");
+        assert_eq!(format_bytes(1024 * 1024), "1.00 MiB");
+        assert_eq!(format_bytes(1024 * 1024 * 1024), "1.00 GiB");
+        assert_eq!(format_bytes(1536), "1.50 KiB");
+    }
 }
